@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+
+# Datasets, trained weights & large binaries (regenerate locally)
+data/*.csv
+artifacts/
+*.h5
+*.keras
+*.onnx
+*.pkl
+*.mat
+*.csv
+*.zip
+*.rar
+*.7z
+
+# STM32CubeIDE / Keil / X-CUBE-AI build artifacts & static libraries
+Debug/
+Release/
+*.o
+*.obj
+*.d
+*.su
+*.elf
+*.bin
+*.hex
+*.axf
+*.map
+*.a
+*.lib
+*.mxproject
+.mxproject
+*.launch
+.settings/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

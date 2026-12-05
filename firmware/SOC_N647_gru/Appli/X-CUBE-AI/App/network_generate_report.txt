@@ -1,0 +1,191 @@
+ST Edge AI Core v2.2.0-20266 2adc00962
+Created date          : 2025-12-24 14:23:05
+Parameters            : generate --target stm32n6 --name network -m artifacts/soc_model_gru.h5 --compression none --verbosity 1 --workspace <local_workspace> --output <local_workspace>
+
+Exec/report summary (generate)
+------------------------------------------------------------------------------------------------------------
+model file         :   artifacts/soc_model_gru.h5                                                              
+type               :   keras                                                                                
+c_name             :   network                                                                              
+compression        :   none                                                                                 
+options            :   allocate-inputs, allocate-outputs                                                    
+optimization       :   balanced                                                                             
+target/series      :   stm32n6                                                                              
+workspace dir      :   <local_workspace>   
+output dir         :   <local_workspace>                                           
+model_fmt          :   float                                                                                
+model_name         :   soc_model_gru                                                                        
+model_hash         :   0xbdea3f6f3e2ae01361c7278ef01b43b5                                                   
+params #           :   21,441 items (83.75 KiB)                                                             
+------------------------------------------------------------------------------------------------------------
+input 1/1          :   'input_0', f32(1x30x5), 600 Bytes, activations                                       
+output 1/1         :   'dense_1', f32(1x1), 4 Bytes, activations                                            
+macc               :   574,337                                                                              
+weights (ro)       :   85,764 B (83.75 KiB) (1 segment)                                                     
+activations (rw)   :   5,632 B (5.50 KiB) (1 segment) *                                                     
+ram (total)        :   5,632 B (5.50 KiB) = 5,632 + 0 + 0                                                   
+------------------------------------------------------------------------------------------------------------
+(*) 'input'/'output' buffers are allocated in the activations buffer
+
+Model name - soc_model_gru
+------ -------------------------------- ----------------- --------------- --------- --------------- --- ----------------- ------------------ ----------------------------- 
+m_id   layer (type,original)            oshape            param/size           macc    connected to   | c_size            c_macc             c_type                        
+------ -------------------------------- ----------------- --------------- --------- --------------- --- ----------------- ------------------ ----------------------------- 
+0      input_0 (Input, None)            [b:1,h:30,c:5]                                                | +2,048(+100.0%)   +15,392(+100.0%)   Conv2D_/Nonlinearity_[0, 1]   
+       conv1d_conv2d (Conv2D, Conv1D)   [b:1,h:30,c:32]   512/2,048          14,432         input_0   | -2,048(-100.0%)   -14,432(-100.0%)   
+       conv1d (Nonlinearity, Conv1D)    [b:1,h:30,c:32]                         960   conv1d_conv2d   |                   -960(-100.0%)      
+------ -------------------------------- ----------------- --------------- --------- --------------- --- ----------------- ------------------ ----------------------------- 
+1      gru (GRU, GRU)                   [b:1,c:64]        18,816/75,264     556,800          conv1d   |                                      GRU_[2]                       
+------ -------------------------------- ----------------- --------------- --------- --------------- --- ----------------- ------------------ ----------------------------- 
+2      dense_dense (Dense, Dense)       [b:1,c:32]        2,080/8,320         2,080             gru   |                   +32(+1.5%)         Dense_/Nonlinearity_[3, 4]    
+       dense (Nonlinearity, Dense)      [b:1,c:32]                               32     dense_dense   |                   -32(-100.0%)       
+------ -------------------------------- ----------------- --------------- --------- --------------- --- ----------------- ------------------ ----------------------------- 
+4      dense_1 (Dense, Dense)           [b:1,c:1]         33/132                 33           dense   |                                      Dense_[o][5]                  
+------ -------------------------------- ----------------- --------------- --------- --------------- --- ----------------- ------------------ ----------------------------- 
+model/c-model: macc=574,337/574,337  weights=85,764/85,764  activations=--/5,632 io=--/0
+
+
+
+Generated C-graph summary
+------------------------------------------------------------------------------------------------------------------------
+model name            : soc_model_gru
+c-name                : network
+c-node #              : 6
+c-array #             : 18
+activations size      : 5632 (1 segment)
+weights size          : 85764 (1 segment)
+macc                  : 574337
+inputs                : ['input_0_output']
+outputs               : ['dense_1_output']
+
+C-Arrays (18)
+------ ------------------------ ------------- ------------------------- ------------- --------- 
+c_id   name (*_array)           item/size     domain/mem-pool           c-type        comment   
+------ ------------------------ ------------- ------------------------- ------------- --------- 
+0      conv1d_conv2d_bias       32/128        weights/weights           const float             
+1      conv1d_conv2d_output     960/3840      activations/**default**   float                   
+2      conv1d_conv2d_scratch0   15/60         activations/**default**   float                   
+3      conv1d_conv2d_weights    480/1920      weights/weights           const float             
+4      conv1d_output            960/3840      activations/**default**   float                   
+5      dense_1_bias             1/4           weights/weights           const float             
+6      dense_1_output           1/4           activations/**default**   float         /output   
+7      dense_1_weights          32/128        weights/weights           const float             
+8      dense_dense_bias         32/128        weights/weights           const float             
+9      dense_dense_output       32/128        activations/**default**   float                   
+10     dense_dense_weights      2048/8192     weights/weights           const float             
+11     dense_output             32/128        activations/**default**   float                   
+12     gru_bias                 384/1536      weights/weights           const float             
+13     gru_kernel               6144/24576    weights/weights           const float             
+14     gru_output0              64/256        activations/**default**   float                   
+15     gru_recurrent            12288/49152   weights/weights           const float             
+16     gru_scratch0             384/1536      activations/**default**   float                   
+17     input_0_output           150/600       activations/**default**   float         /input    
+------ ------------------------ ------------- ------------------------- ------------- --------- 
+
+C-Layers (6)
+------ ---------------- ---- --------------- -------- ------- --------------------------- ------------------- 
+c_id   name (*_layer)   id   layer_type      macc     rom     tensors                     shape (array id)    
+------ ---------------- ---- --------------- -------- ------- --------------------------- ------------------- 
+0      conv1d_conv2d    0    Conv2D          14432    2048    I: input_0_output           f32(1x30x5) (17)    
+                                                              S: conv1d_conv2d_scratch0                       
+                                                              W: conv1d_conv2d_weights    f32(32x3x1x5) (3)   
+                                                              W: conv1d_conv2d_bias       f32(32) (0)         
+                                                              O: conv1d_conv2d_output     f32(1x30x32) (1)    
+------ ---------------- ---- --------------- -------- ------- --------------------------- ------------------- 
+1      conv1d           0    Nonlinearity    960      0       I: conv1d_conv2d_output     f32(1x30x32) (1)    
+                                                              O: conv1d_output            f32(1x30x32) (4)    
+------ ---------------- ---- --------------- -------- ------- --------------------------- ------------------- 
+2      gru              1    GRU             556800   75264   I: conv1d_output            f32(1x30x32) (4)    
+                                                              S: gru_scratch0                                 
+                                                              W: gru_kernel               f32(192x32) (13)    
+                                                              W: gru_recurrent            f32(192x64) (15)    
+                                                              W: gru_bias                 f32(2x192) (12)     
+                                                              O: gru_output0              f32(1x64) (14)      
+------ ---------------- ---- --------------- -------- ------- --------------------------- ------------------- 
+3      dense_dense      2    Dense           2080     8320    I: gru_output0              f32(1x64) (14)      
+                                                              W: dense_dense_weights      f32(32x64) (10)     
+                                                              W: dense_dense_bias         f32(32) (8)         
+                                                              O: dense_dense_output       f32(1x32) (9)       
+------ ---------------- ---- --------------- -------- ------- --------------------------- ------------------- 
+4      dense            2    Nonlinearity    32       0       I: dense_dense_output       f32(1x32) (9)       
+                                                              O: dense_output             f32(1x32) (11)      
+------ ---------------- ---- --------------- -------- ------- --------------------------- ------------------- 
+5      dense_1          4    Dense           33       132     I: dense_output             f32(1x32) (11)      
+                                                              W: dense_1_weights          f32(1x32) (7)       
+                                                              W: dense_1_bias             f32(1) (5)          
+                                                              O: dense_1_output           f32(1x1) (6)        
+------ ---------------- ---- --------------- -------- ------- --------------------------- ------------------- 
+
+
+
+Number of operations per c-layer
+------- ------ ------------------------ --------- -------------- 
+c_id    m_id   name (type)                    #op           type 
+------- ------ ------------------------ --------- -------------- 
+0       0      conv1d_conv2d (Conv2D)      14,432   smul_f32_f32 
+1       0      conv1d (Nonlinearity)          960     op_f32_f32 
+2       1      gru (GRU)                  556,800   smul_f32_f32 
+3       2      dense_dense (Dense)          2,080   smul_f32_f32 
+4       2      dense (Nonlinearity)            32     op_f32_f32 
+5       4      dense_1 (Dense)                 33   smul_f32_f32 
+------- ------ ------------------------ --------- -------------- 
+total                                     574,337 
+
+Number of operation types
+---------------- --------- ----------- 
+operation type           #           % 
+---------------- --------- ----------- 
+smul_f32_f32       573,345       99.8% 
+op_f32_f32             992        0.2% 
+
+Complexity report (model)
+------ ------------- ------------------------- ------------------------- -------- 
+m_id   name          c_macc                    c_rom                     c_id     
+------ ------------- ------------------------- ------------------------- -------- 
+0      input_0       |                  2.7%   |                  2.4%   [0, 1]   
+1      gru           ||||||||||||||||  96.9%   ||||||||||||||||  87.8%   [2]      
+2      dense_dense   |                  0.4%   ||                 9.7%   [3, 4]   
+4      dense_1       |                  0.0%   |                  0.2%   [5]      
+------ ------------- ------------------------- ------------------------- -------- 
+macc=574,337 weights=85,764 act=5,632 ram_io=0
+ 
+ Requested memory size by section - "stm32n6" target
+ ------------------------------- -------- -------- ------- ------- 
+ module                              text   rodata    data     bss 
+ ------------------------------- -------- -------- ------- ------- 
+ NetworkRuntime1020_CM55_GCC.a     18,744        0       0       0 
+ network.o                            644       48   2,252     136 
+ network_data.o                        48       16      88       0 
+ lib (toolchain)*                   1,132      340       0       0 
+ ------------------------------- -------- -------- ------- ------- 
+ RT total**                        20,568      404   2,340     136 
+ ------------------------------- -------- -------- ------- ------- 
+ weights                                0   85,768       0       0 
+ activations                            0        0       0   5,632 
+ io                                     0        0       0       0 
+ ------------------------------- -------- -------- ------- ------- 
+ TOTAL                             20,568   86,172   2,340   5,768 
+ ------------------------------- -------- -------- ------- ------- 
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  
+  Summary - "stm32n6" target
+  ---------------------------------------------------
+               FLASH (ro)      %*   RAM (rw)       % 
+  ---------------------------------------------------
+  RT total         23,312   21.4%      2,476   30.5% 
+  ---------------------------------------------------
+  TOTAL           109,080              8,108         
+  ---------------------------------------------------
+  *  rt/total
+
+
+Generated files (7)
+------------------------------------------------------------------ 
+<local_workspace>   
+<local_workspace>   
+<local_workspace>          
+<local_workspace>          
+<local_workspace>        
+<local_workspace>               
+<local_workspace>               
